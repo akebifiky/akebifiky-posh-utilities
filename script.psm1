@@ -22,51 +22,51 @@
     tempdir -Days -3 | ii
 #>
 function TempDir {
-    param(
-        # Date
-        [Parameter(ValueFromPipeline = $True)]
-        [String] $Date,
+  param(
+    # Date
+    [Parameter(ValueFromPipeline = $True)]
+    [String] $Date,
 
-        # Provides tempdir of X days after/before
-        [Int] $Days,
+    # Provides tempdir of X days after/before
+    [Int] $Days,
 
-        # Provides tempdir of X weeks after/before
-        [Int] $Weeks,
+    # Provides tempdir of X weeks after/before
+    [Int] $Weeks,
 
-        # Provides tempdir of X months after/before
-        [Int] $Months
-    )
+    # Provides tempdir of X months after/before
+    [Int] $Months
+  )
 
-    $BaseDirectory = "${HOME}\Temporary"
-    $PathFormat = "yyyy\\yyyy_MM\\yyyy_MM_dd"
+  $BaseDirectory = "${HOME}\Temporary"
+  $PathFormat = "yyyy\\yyyy_MM\\yyyy_MM_dd"
 
-    if ($Date) {
-        try {
-            [DateTime] $TargetDate = [DateTime] $Date
-        }
-        catch {
-            Write-Error($_.Exception)
-        }
+  if ($Date) {
+    try {
+      [DateTime] $TargetDate = [DateTime] $Date
     }
-    else {
-        [DateTime] $TargetDate = Get-Date
+    catch {
+      Write-Error($_.Exception)
     }
+  }
+  else {
+    [DateTime] $TargetDate = Get-Date
+  }
 
-    if ($Days) {
-        $TargetDate = $TargetDate.AddDays($Days)
-    }
-    if ($Weeks) {
-        $TargetDate = $TargetDate.AddDays(7 * $Weeks)
-    }
-    if ($Months) {
-        $TargetDate = $TargetDate.AddMonths($Months)
-    }
-    
-    $TargetDirectory = ${BaseDirectory} + "\" + $TargetDate.ToString($PathFormat)
-    if (!(Test-Path $TargetDirectory)) {
-        New-Item -ItemType Directory $TargetDirectory
-    }
-    return $TargetDirectory
+  if ($Days) {
+    $TargetDate = $TargetDate.AddDays($Days)
+  }
+  if ($Weeks) {
+    $TargetDate = $TargetDate.AddDays(7 * $Weeks)
+  }
+  if ($Months) {
+    $TargetDate = $TargetDate.AddMonths($Months)
+  }
+
+  $TargetDirectory = ${BaseDirectory} + "\" + $TargetDate.ToString($PathFormat)
+  if (!(Test-Path $TargetDirectory)) {
+    New-Item -ItemType Directory $TargetDirectory
+  }
+  return $TargetDirectory
 }
 Export-ModuleMember -Function TempDir
 
@@ -84,31 +84,32 @@ Export-ModuleMember -Function TempDir
     sudo choco install python
 #>
 function SuDo {
-    param(
-        # Execute silently
-        [Switch]
-        $Silent
-    )
+  param(
+    # Execute silently
+    [Switch]
+    $Silent
+  )
 
-    if ($Args.Count -gt 0) {
-        $CurrentDirectory = (Get-Location).Path
-        $Commands = "Set-Location $CurrentDirectory; Write-Host `"[Administrator] $CurrentDirectory> $args`"; $args;"
-        if (!$Silent) {
-            $Commands += "Pause;"
-        }
-        $Commands += "exit;"
-        $bytes = [System.Text.Encoding]::Unicode.GetBytes($Commands)
-        $EncodedCommand = [Convert]::ToBase64String($bytes)
+  if ($Args.Count -gt 0) {
+    $CurrentDirectory = (Get-Location).Path
+    $Commands = "Set-Location $CurrentDirectory; Write-Host `"[Administrator] $CurrentDirectory> $args`"; $args;"
+    if (!$Silent) {
+      $Commands += "Pause;"
+    }
+    $Commands += "exit;"
+    $bytes = [System.Text.Encoding]::Unicode.GetBytes($Commands)
+    $EncodedCommand = [Convert]::ToBase64String($bytes)
 
-        if ($Silent) {
-            Start-Process pwsh.exe -Verb RunAs -WindowStyle Hidden -ArgumentList "-encodedCommand", $EncodedCommand
-        } else {
-            Start-Process pwsh.exe -Verb RunAs -ArgumentList "-NoExit", "-encodedCommand", $EncodedCommand
-        }
+    if ($Silent) {
+      Start-Process pwsh.exe -Verb RunAs -WindowStyle Hidden -ArgumentList "-encodedCommand", $EncodedCommand
     }
     else {
-        Start-Process pwsh.exe -Verb RunAs
+      Start-Process pwsh.exe -Verb RunAs -ArgumentList "-NoExit", "-encodedCommand", $EncodedCommand
     }
+  }
+  else {
+    Start-Process pwsh.exe -Verb RunAs
+  }
 }
 Export-ModuleMember -Function SuDo
 
@@ -122,34 +123,34 @@ Export-ModuleMember -Function SuDo
     当該ファイルは、1行に1つホスト名が記載されていることを想定する。
 
     .Example
-    Update-WSL-Hosts hostnames.txt
+    Update-WslHosts hostnames.txt
 #>
-function Update-WSL-Hosts {
-    param(
-        # Path to the file that is list of hostnames
-        [Parameter(ValueFromPipeline = $True)]
-        [String]
-        $Path
-    )
-    if (!$Path) {
-        Write-Error "Please specify the path to file containing list of hostnames!"
-        return;
-    }
-    if (!(Test-Path -Path $Path -PathType Leaf)) {
-        Write-Error "The path $Path does not exist."
-        return;
-    }
+function Update-WslHosts {
+  param(
+    # Path to the file that is list of hostnames
+    [Parameter(ValueFromPipeline = $True)]
+    [String]
+    $Path
+  )
+  if (!$Path) {
+    Write-Error "Please specify the path to file containing list of hostnames!"
+    return;
+  }
+  if (!(Test-Path -Path $Path -PathType Leaf)) {
+    Write-Error "The path $Path does not exist."
+    return;
+  }
 
-    $HostsFile = "C:\Windows\System32\drivers\etc\hosts"
-    $Hostnames = Get-Content $Path | Select-String -Pattern "^\s*#.*" -NotMatch
-    $HostnamePattern = "($([String]::Join("|", $Hostnames)))".Replace("\.", "\.")
-    $HostsFileContent = Get-Content $HostsFile | Select-String -Pattern $HostnamePattern -NotMatch
-    $WSLAddress = "$(wsl hostname -I)".Split(" ")[0]
+  $HostsFile = "C:\Windows\System32\drivers\etc\hosts"
+  $Hostnames = Get-Content $Path | Select-String -Pattern "^\s*#.*" -NotMatch
+  $HostnamePattern = "($([String]::Join("|", $Hostnames)))".Replace("\.", "\.")
+  $HostsFileContent = Get-Content $HostsFile | Select-String -Pattern $HostnamePattern -NotMatch
+  $WSLAddress = "$(wsl hostname -I)".Split(" ")[0]
 
-    Write-Host "Hostname source: $Path"
-    Write-Host "Resolved WSL IP: $WSLAddress"
-    $Hostnames | ForEach-Object { $HostsFileContent += "$WSLAddress    $_" }
-    [String]::Join([System.Environment]::NewLine, $HostsFileContent) | Out-File $HostsFile -NoNewline
-    Write-Host "Updated hosts successfully."
+  Write-Host "Hostname source: $Path"
+  Write-Host "Resolved WSL IP: $WSLAddress"
+  $Hostnames | ForEach-Object { $HostsFileContent += "$WSLAddress    $_" }
+  [String]::Join([System.Environment]::NewLine, $HostsFileContent) | Out-File $HostsFile -NoNewline
+  Write-Host "Updated hosts successfully."
 }
-Export-ModuleMember -Function Update-WSL-Hosts
+Export-ModuleMember -Function Update-WslHosts
