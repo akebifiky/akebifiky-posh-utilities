@@ -154,3 +154,41 @@ function Update-WslHosts {
   Write-Host "Updated hosts successfully."
 }
 Export-ModuleMember -Function Update-WslHosts
+
+<#
+    .Synopsis
+    一時ディレクトリにコピーしたファイルを開きます。
+
+    .Description
+    一時ディレクトリにコピーしたファイルを開きます。
+    もし一時ディレクトリが存在しない場合、新たに作成します。
+
+    .Parameter Path
+    開きたいファイルのパス。省略不可。
+
+    .Example
+    # 指定したファイルを一時ディレクトリにコピーして開く
+    Open-With-Tempcopy "C:\path\to\file.txt"
+#>
+function Open-With-Tempcopy {
+  param(
+    # Path to the file to be opened
+    [Parameter(Mandatory = $true, ValueFromPipeline = $True)]
+    [String]
+    $Path
+  )
+
+  if (!(Test-Path -Path $Path -PathType Leaf)) {
+    Write-Error "The path $Path does not exist."
+    return;
+  }
+
+  $TempDir = TempDir
+  $FileName = [System.IO.Path]::GetFileName($Path)
+  $TempFilePath = Join-Path -Path $TempDir -ChildPath $FileName
+
+  Copy-Item -Path $Path -Destination $TempFilePath -Force
+  Start-Process -FilePath $TempFilePath
+}
+
+Export-ModuleMember -Function Open-With-Tempcopy
