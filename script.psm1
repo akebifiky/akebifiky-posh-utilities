@@ -170,7 +170,7 @@ Export-ModuleMember -Function Update-WslHosts
     # 指定したファイルを一時ディレクトリにコピーして開く
     Open-With-Tempcopy "C:\path\to\file.txt"
 #>
-function Open-With-Tempcopy {
+function Open-WithTempcopy {
   param(
     # Path to the file to be opened
     [Parameter(Mandatory = $true, ValueFromPipeline = $True)]
@@ -191,4 +191,4 @@ function Open-With-Tempcopy {
   Start-Process -FilePath $TempFilePath
 }
 
-Export-ModuleMember -Function Open-With-Tempcopy
+Export-ModuleMember -Function Open-WithTempcopy
